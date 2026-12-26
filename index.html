@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4eee3;color:#252119;font:1rem system-ui}
+main{margin:auto;padding:clamp(12px, 2vw, 24px)}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:10px 16px;border:1px solid #433628;border-radius:8px;background:#fffaf0;color:inherit;cursor:pointer}
+#cameraButton{background:#30251c;color:white}
+#stage{position:relative;background:#252119;border-radius:14px;overflow:visible;height:max(260px, calc(100dvh - var(--stage-top, 180px) - 24px))}
+#photo{border-radius:inherit;position:absolute;width:100%;height:100%;object-fit:contain}
+#place{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;cursor:crosshair}
+#place:focus-visible{outline:4px solid white;outline-offset:-5px}
+#actor{position:absolute;width:var(--actor-width, 43%);pointer-events:none;left:var(--x,50%);top:var(--y,59%);transform:translate(-50%,-50%);filter:drop-shadow(0 8px 6px #0006)}
+#actor svg{display:block;width:100%;height:auto;overflow:visible}
+#leg0{transform-origin:481px 280px;--swing:22deg}
+#leg1{transform-origin:420px 282px;--swing:-25deg}
+#leg2{transform-origin:286px 289px;--swing:24deg}
+#leg3{transform-origin:222px 271px;--swing:-20deg}
+#tail{transform-origin:210px 232px;--swing:14deg}
+.dancing :is(#tail,#leg0,#leg1,#leg2,#leg3){animation:swing .31s 1.44s infinite alternate ease-in-out}
+@keyframes swing{from{transform:rotate(0)}to{transform:rotate(var(--swing))}}
+
+</style>
+<main>
+<div class="controls">
+<button id="uploadButton">Upload a photo</button>
+<input id="upload" type="file" accept="image/*" hidden>
+</div>
+<p id="status" role="status"></p>
+<div id="stage" hidden>
+<img id="photo" alt="Your uploaded photo">
+<button id="place" aria-label="Launch the monkey from this photo" hidden></button>
+<div id="actor" aria-hidden="true" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 535" width="670" height="535"><title>Original A Spider Monkey</title><g id="monkey"><g id="tail"><path d="M204 255 C126 208 132 131 181 77 C226 27 298 11 331 49 C359 82 339 122 310 128 C282 134 262 113 273 94 C278 84 290 80 297 87 C284 91 291 105 302 101 C321 94 319 73 305 63 C278 44 231 70 207 99 C166 149 169 202 226 223Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M199 232 C139 183 160 116 199 76 Q250 24 303 42 Q254 39 214 86 Q164 145 190 196 L215 226Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M189 178 Q164 129 211 80 L236 62 L211 92 Q182 133 189 178Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/></g><g id="leg0"><path d="M499 278 L492 316 Q497 339 519 368 L566 449 Q574 457 588 459 Q607 460 614 470 Q619 478 612 480 Q607 481 603 477 Q601 484 594 481 L590 478 Q587 484 580 480 L575 477 Q570 483 563 479 L550 470 Q540 466 535 461 L475 379 Q455 352 454 324 L448 283 Q465 253 499 278Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M477 270 L489 252 L482 317 Q484 341 507 371 L560 453 L576 461 L554 455 L493 377 Q469 345 471 316Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M489 337 L508 369 L537 415 L512 383Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M575 477 Q572 471 565 467 M590 478 Q587 471 580 467 M603 477 Q600 470 594 467" fill="none" stroke="#414141" stroke-width="1.6" stroke-linecap="round"/></g><g id="leg1"><path d="M448 283 L448 283 Q430 310 422 338 L429 373 L466 450 Q473 458 486 459 Q503 460 510 470 Q515 478 508 480 Q503 481 499 477 Q497 484 490 481 L486 478 Q483 484 476 480 L471 477 Q466 483 459 479 L444 470 Q436 467 431 461 L390 379 Q377 350 384 321 L396 283 Q416 245 448 283Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M439 224 Q466 209 478 226 L451 270 L425 300 L410 340 L420 378 L457 452 L470 461 L450 455 L405 377 Q390 346 403 314Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M408 342 L414 368 L444 432 L424 400Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M471 477 Q468 471 461 467 M486 478 Q483 471 476 467 M499 477 Q496 470 490 467" fill="none" stroke="#414141" stroke-width="1.6" stroke-linecap="round"/></g><g id="leg2"><path d="M311 290 Q326 322 307 352 L270 414 Q252 446 264 454 Q273 459 286 460 Q307 460 314 470 Q319 478 312 480 Q307 481 303 477 Q301 484 294 481 L290 478 Q287 484 280 480 L275 477 Q270 483 263 479 L248 471 Q228 466 228 455 Q225 433 240 405 L275 335 Q279 315 260 296 L260 296 Q280 259 311 290Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M274 298 L294 307 Q312 326 291 356 L249 432 Q240 454 258 467 L242 465 Q231 451 245 421 L280 347 Q293 322 274 298Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M275 477 Q272 471 265 467 M290 478 Q287 471 280 467 M303 477 Q300 470 294 467" fill="none" stroke="#414141" stroke-width="1.6" stroke-linecap="round"/></g><g id="leg3"><path d="M194 239 Q220 223 249 248 L263 286 Q233 305 190 285Z" fill="#171717"/><path d="M260 296 Q235 334 209 354 L132 420 Q105 447 108 456 Q116 459 130 460 Q150 460 157 470 Q162 478 155 480 Q150 481 146 477 Q144 484 137 481 L133 478 Q130 484 123 480 L118 477 Q113 483 106 479 L91 471 Q70 467 77 451 Q85 424 113 396 L173 331 Q190 310 192 284 L195 239 Q233 241 260 296Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M198 281 L226 260 L215 295 L187 338 L127 404 L96 450 L102 421 L160 351Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M185 325 L154 365 L122 398 L143 368Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M118 477 Q115 471 108 467 M133 478 Q130 471 123 467 M146 477 Q143 470 137 467" fill="none" stroke="#414141" stroke-width="1.6" stroke-linecap="round"/></g><path d="M195 239 C244 198 304 173 367 187 Q421 198 458 175 L470 151 L482 155 L478 137 L497 144 L510 124 L520 140 L538 129 L542 147 L563 145 L558 160 Q586 170 578 197 L583 211 Q578 238 551 245 L525 237 Q507 250 499 278 L448 283 L396 283 Q353 295 311 290 L260 296 L192 284Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M211 239 Q285 184 361 194 L406 202 L365 208 L338 201 L307 216 L286 209 L249 234 L228 232 L202 260Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M479 172 L493 148 L497 168 L515 139 L521 160 L537 145 L547 166 L563 162 L552 178 L574 190 L552 186 L562 209 L542 198 L525 178 L506 182Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M230 230 Q285 193 337 199 L310 205 L287 203 L260 219Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M484 187 L501 177 L494 193 L507 189 L498 204 L514 203 L505 216 L520 221 L501 219 L485 206Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M513 155 L518 144 L522 166Z M540 161 L552 171 L539 168Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M270 267 L289 254 L309 258 L333 247 L353 252 L376 239 L398 233 L381 255 L364 263 L345 273 L312 281 L286 278 L264 284Z" fill="#bcbcbc" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M465 230 L480 215 L493 224 L513 224 L503 240 L484 248 L471 260 L478 239Z" fill="#bcbcbc" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M292 268 L317 263 L336 266 L362 255 L352 268 L322 275 L297 276Z" fill="#e8e8e8" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M481 234 L495 230 L504 232 L489 241 L478 247Z" fill="#e8e8e8" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M511 183 Q524 173 539 184 L543 199 Q532 211 518 205 Q507 200 511 183Z" fill="#bcbcbc" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M546 183 Q560 175 570 187 L569 200 Q558 210 547 203Z" fill="#bcbcbc" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M538 199 L549 198 L556 213 Q570 220 564 231 Q549 244 531 233 Q521 224 530 214Z" fill="#bcbcbc" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M538 198 L548 197 L554 214 L545 218 L533 213Z" fill="#777777" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M534 213 Q545 207 555 213 L551 220 L539 220Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M535 216 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M548 216 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M532 227 Q546 232 560 226" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round"/><path d="M539 234 Q548 236 554 231 L548 235Z" fill="#e8e8e8" stroke="none" stroke-width="0" stroke-linecap="round"/><g id="eyes"><path d="M515 191 Q527 180 538 192 Q528 205 516 197Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M549 191 Q559 180 568 191 Q560 203 550 197Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M521 192 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M553 192 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0Z" fill="#414141" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M523 192 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M555 192 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0Z" fill="#171717" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M523.3 190 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0Z" fill="#e8e8e8" stroke="none" stroke-width="0" stroke-linecap="round"/><path d="M555.3 190 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0Z" fill="#e8e8e8" stroke="none" stroke-width="0" stroke-linecap="round"/></g></g></svg></div>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const stage = byId('stage');
+const photo = byId('photo');
+const actor = byId('actor');
+const place = byId('place');
+const status = byId('status');
+let currentUrl;
+let selection = 0;
+let launch;
+async function findMonkey(image) {
+  const reference = new Image();
+  reference.src = 'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(new XMLSerializer().serializeToString(actor.querySelector('svg')));
+  await reference.decode();
+
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d', {willReadFrequently: true});
+  canvas.width = 80;
+  canvas.height = 64;
+  context.drawImage(reference, 0, 0, 80, 64);
+  const alpha = context.getImageData(0, 0, 80, 64).data;
+  const opaque = (x, y) => alpha[(y * 80 + x) * 4 + 3] > 210;
+  const edges = [];
+  // Sample across the outline, with one point inside and one outside.
+  for (let y = 4; y < 60; y += 2) {
+    for (let x = 4; x < 76; x += 2) {
+      if (!opaque(x, y)) continue;
+      for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) {
+        if (!opaque(x + dx, y + dy) && !opaque(x + 2 * dx, y + 2 * dy)) {
+          edges.push([x - 40, y - 31, x + 2 * dx - 40, y + 2 * dy - 31]);
+          break;
+        }
+      }
+    }
+  }
+
+  const shrink = 240 / Math.max(image.naturalWidth, image.naturalHeight);
+  const width = canvas.width = Math.max(1, Math.round(image.naturalWidth * shrink));
+  const height = canvas.height = Math.max(1, Math.round(image.naturalHeight * shrink));
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const gray = new Float32Array(width * height);
+  for (let i = 0; i < gray.length; i++) {
+    gray[i] = .299 * pixels[4 * i] + .587 * pixels[4 * i + 1] + .114 * pixels[4 * i + 2];
+  }
+
+  let best = {score: 0};
+  for (let scale = .45; scale * 55 < width && scale * 42 < height; scale *= 1.15) {
+    for (const angle of [-.35, -.175, 0, .175, .35]) {
+      const cos = Math.cos(angle) * scale;
+      const sin = Math.sin(angle) * scale;
+      const pairs = edges.map(([ix, iy, ox, oy]) => [
+        Math.round(ix * cos - iy * sin), Math.round(ix * sin + iy * cos),
+        Math.round(ox * cos - oy * sin), Math.round(ox * sin + oy * cos)
+      ]);
+      const xs = pairs.flatMap(pair => [pair[0], pair[2]]);
+      const ys = pairs.flatMap(pair => [pair[1], pair[3]]);
+      const offsets = pairs.map(([ix, iy, ox, oy]) => [iy * width + ix, oy * width + ox]);
+      const step = Math.max(1, Math.round(scale * 1.8));
+      const maxY = height - Math.max(...ys);
+      const maxX = width - Math.max(...xs);
+      const minX = -Math.min(...xs);
+      for (let y = -Math.min(...ys); y < maxY; y += step) {
+        for (let x = minX; x < maxX; x += step) {
+          const index = y * width + x;
+          let contrast = 0;
+          for (const [inside, outside] of offsets) {
+            const difference = gray[index + outside] - gray[index + inside];
+            contrast += Math.max(-40, Math.min(40, difference));
+          }
+          const score = Math.abs(contrast) / offsets.length;
+          if (score > best.score) best = {score, x, y, scale};
+        }
+      }
+    }
+  }
+  if (best.score < 14) return null;
+  return {x: best.x / width, y: best.y / height, width: best.scale * 80 / width};
+}
+
+function dance(x, y, width) {
+  launch?.cancel();
+  actor.hidden = false;
+  actor.classList.remove('dancing');
+  actor.style.setProperty('--actor-width', width * 100 + '%');
+  actor.style.setProperty('--x', '0%');
+  actor.style.setProperty('--y', '0%');
+  const rect = stage.getBoundingClientRect();
+  // The rig's paws sit at y=482 in its 670 by 535 viewBox.
+  const footAnchor = 482 / 535;
+  const actorHeight = width * rect.width * 535 / 670;
+  const startingFoot = y * rect.height + (footAnchor - .5) * actorHeight;
+  const inset = 4;
+  const left = inset;
+  const right = rect.width - inset;
+  const top = inset;
+  const bottom = rect.height - inset;
+  // Give the paws clearance to turn while keeping them near each corner.
+  const corner = Math.max(0, Math.min(width * rect.width * .4, rect.width * .28, rect.height * .28) - inset);
+  const startX = x * rect.width;
+  actor.style.transformOrigin = '50% ' + footAnchor * 100 + '%';
+  function pose(px, py, rotation, opacity, offset) {
+    return {
+      transform: 'translate(' + px + 'px,' + py + 'px) translate(-50%,' +
+        -footAnchor * 100 + '%) rotate(' + rotation + 'deg)',
+      opacity, offset
+    };
+  }
+  const speed = Math.max(65, width * rect.width / 2.35);
+  const startEdge = right - corner;
+  let elapsed = 2877;
+  const frames = [
+    pose(startX, startingFoot, 0, 0, 0),
+    pose(startX, startingFoot, 0, 1, 750),
+    pose(startX, startingFoot, 0, 1, 1440),
+    pose((startX + startEdge) / 2, startingFoot - actorHeight * .10, 0, 1, 1920),
+    pose(startEdge, bottom, 0, 1, elapsed)
+  ];
+  const walk = (px, py, rotation, distance) => {
+    elapsed += 1000 * distance / speed;
+    frames.push(pose(px, py, rotation, 1, elapsed));
+  };
+  const turn = (px, py, rotation) => {
+    elapsed += 220;
+    frames.push(pose(px, py, rotation, 1, elapsed));
+  };
+  walk(right, bottom, 0, corner);
+  turn(right, bottom, -90);
+  walk(right, top, -90, bottom - top);
+  turn(right, top, -180);
+  walk(left, top, -180, right - left);
+  turn(left, top, -270);
+  walk(left, bottom, -270, bottom - top);
+  turn(left, bottom, -360);
+  walk(startEdge, bottom, -360, startEdge - left);
+  const duration = elapsed;
+  for (const frame of frames) frame.offset /= duration;
+  const firstLap = actor.animate(frames, {duration, fill: 'both'});
+  launch = firstLap;
+  const perimeter = frames.slice(4);
+  const startOffset = perimeter[0].offset;
+  const lapFrames = perimeter.map(frame => ({
+    ...frame,
+    offset: (frame.offset - startOffset) / (1 - startOffset)
+  }));
+  const reverseFrames = [...lapFrames].reverse().map(frame => ({
+    ...frame, offset: 1 - frame.offset
+  }));
+
+  function follow(previous, keyframes, milliseconds, then) {
+    previous.finished.then(() => {
+      if (launch !== previous) return;
+      const next = actor.animate(keyframes, {duration: milliseconds, fill: 'both'});
+      launch = next;
+      previous.cancel();
+      then(next);
+    }, () => {});
+  }
+
+  function afterLap(previous, lap, reversed) {
+    const flipX = right - corner;
+    follow(previous, [
+      pose(flipX, bottom, 0, 1, 0),
+      pose(flipX, bottom - Math.min(actorHeight * .42, rect.height * .33), -180, 1, .5),
+      pose(flipX, bottom, -360, 1, 1)
+    ], 820, flip => {
+      const reverseNext = lap % 2 === 1 ? !reversed : reversed;
+      follow(flip, reverseNext ? reverseFrames : lapFrames,
+        duration * (1 - startOffset), next => afterLap(next, lap + 1, reverseNext));
+    });
+  }
+
+  afterLap(firstLap, 1, false);
+  actor.classList.add('dancing');
+}
+let target;
+const upload = byId('upload');
+
+byId('uploadButton').onclick = () => upload.click();
+
+function start() {
+  const frame = stage.getBoundingClientRect();
+  const fit = Math.min(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
+  const fittedWidth = photo.naturalWidth * fit;
+  const fittedHeight = photo.naturalHeight * fit;
+  dance(.5 + (target.x - .5) * fittedWidth / frame.width,
+    .5 + (target.y - .5) * fittedHeight / frame.height,
+    target.width * fittedWidth / frame.width);
+
+}
+
+upload.onchange = async () => {
+  const file = upload.files[0];
+  upload.value = '';
+  if (!file) return;
+  await showPhoto(URL.createObjectURL(file), examplePlacement[file.name]);
+};
+const examplePlacement = {
+  '20261225_173209.jpg': {x: .46, y: .50, width: .63},
+  '20261221_195728.jpg': {x: .425, y: .57, width: .26}
+};
+async function showPhoto(url, placement) {
+  
+  const attempt = ++selection;
+  launch?.cancel();
+  actor.hidden = true;
+  place.hidden = true;
+  stage.hidden = true;
+
+  target = null;
+  status.textContent = 'Opening your photo…';
+
+  const preview = new Image();
+  preview.src = url;
+  try {
+    await preview.decode();
+  } catch {
+    URL.revokeObjectURL(url);
+    if (attempt === selection) status.textContent = 'This photo could not be opened. Try a JPEG or PNG.';
+    return;
+  }
+  if (attempt !== selection) {
+    URL.revokeObjectURL(url);
+    return;
+  }
+  if (currentUrl) URL.revokeObjectURL(currentUrl);
+  currentUrl = url;
+  photo.src = url;
+  stage.style.setProperty('--ratio', preview.naturalWidth + '/' + preview.naturalHeight);
+  stage.hidden = false;
+  status.textContent = 'Preparing your photo…';
+  let match;
+  try {
+    match = placement ?? await findMonkey(preview);
+  } catch {
+    match = null;
+  }
+  if (attempt !== selection) return;
+  target = match;
+  place.hidden = false;
+  if (target) {
+    start();
+    status.textContent = 'Tap the wooden monkey if the jump started in the wrong spot.';
+  } else {
+    status.textContent = 'Tap the wooden monkey in the photo to start the dance.';
+  }
+};
+
+place.onclick = event => {
+  const rect = place.getBoundingClientRect();
+  target = {
+    x: event.detail ? (event.clientX - rect.left) / rect.width : .5,
+    y: event.detail ? (event.clientY - rect.top) / rect.height : .5,
+    width: target?.width ?? .43
+  };
+  start();
+};
+
+window.addEventListener('resize', () => {
+  if (stage.hidden) return;
+  stage.style.setProperty('--stage-top', stage.getBoundingClientRect().top + window.scrollY + 'px');
+  if (target) start();
+});
+</script>
