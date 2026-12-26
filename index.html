@@ -16,6 +16,7 @@ button{font:inherit;padding:10px 16px;border:1px solid #433628;border-radius:8px
 #place:focus-visible{outline:4px solid white;outline-offset:-5px}
 #actor{position:fixed;z-index:5;width:var(--actor-width, 43%);pointer-events:none;left:var(--x,50%);top:var(--y,59%);transform:translate(-50%,-50%);filter:drop-shadow(0 8px 6px #0006)}
 #actor svg{display:block;width:100%;height:var(--actor-height, auto);overflow:visible}
+#actor.facing-reverse svg{transform:scaleX(-1)}
 #leg0{transform-origin:481px 280px;--swing:22deg}
 #leg1{transform-origin:420px 282px;--swing:-25deg}
 #leg2{transform-origin:286px 289px;--swing:24deg}
@@ -110,10 +111,12 @@ async function findMonkey(image) {
         let contrast = 0;
         for (let i = 0; i < insideOffsets.length; i++) {
           const difference = gray[index + outsideOffsets[i]] - gray[index + insideOffsets[i]];
-          contrast += Math.max(-40, Math.min(40, difference));
+          contrast += Math.max(-60, Math.min(60, difference));
         }
-        const score = Math.abs(contrast) / insideOffsets.length;
-        if (score > best.score) best = {score, x, y, scaleX, scaleY, angle};
+        const edgeScore = Math.abs(contrast) / insideOffsets.length;
+        // Favor the wider fit only when the nearby outline scores are close.
+        const score = edgeScore + (around ? 8 * Math.log(scaleX / around.scaleX) : 0);
+        if (score > best.score) best = {score, edgeScore, x, y, scaleX, scaleY, angle};
       }
     }
   }
@@ -136,7 +139,7 @@ async function findMonkey(image) {
       search(refined.scaleX * horizontal, refined.scaleY * vertical, refined.angle, refined);
     }
   }
-  if (best.score < 14) return null;
+  if (best.edgeScore < 14) return null;
   return {
     x: (best.x - Math.sin(best.angle) * best.scaleY) / width,
     y: (best.y + Math.cos(best.angle) * best.scaleY) / height,
@@ -148,7 +151,7 @@ async function findMonkey(image) {
 function dance(x, y, actorWidth, actorHeight = actorWidth * 535 / 670) {
   launch?.cancel();
   actor.hidden = false;
-  actor.classList.remove('dancing');
+  actor.classList.remove('dancing', 'facing-reverse');
   actor.style.setProperty('--actor-width', actorWidth + 'px');
   actor.style.setProperty('--x', '0%');
   actor.style.setProperty('--y', '0%');
@@ -250,7 +253,10 @@ function dance(x, y, actorWidth, actorHeight = actorWidth * 535 / 670) {
       [2100, 1450, 1750][trick], next => {
         const reverseNext = lap % 2 === 1 ? !reversed : reversed;
         follow(next, reverseNext ? reverseFrames : lapFrames,
-          duration * (1 - startOffset), walkLap => afterLap(walkLap, lap + 1, reverseNext));
+                    duration * (1 - startOffset), walkLap => {
+            actor.classList.toggle('facing-reverse', reverseNext);
+            afterLap(walkLap, lap + 1, reverseNext);
+          });
       });
   }
 
