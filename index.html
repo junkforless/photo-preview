@@ -182,7 +182,7 @@ function dance(x, y, actorWidth, actorHeight = actorWidth * 535 / 670) {
   const rope = height * (portrait ? .16 : .21);
   const grip = height * (portrait ? .33 : .48);
   const deck = height * (portrait ? .49 : .61);
-  const small = Math.min(.64, width * (portrait ? .40 : .29) / actorWidth, height * .26 / actorHeight);
+  const playgroundWidth = Math.min(width * (portrait ? .40 : .29), height * .26 * 670 / 535); const small = [playgroundWidth / actorWidth, playgroundWidth * 535 / (670 * actorHeight)]; const midJump = small.map(ratio => (1 + ratio) / 2);
   const arena = byId('playground').querySelector('svg');
   arena.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
   arena.innerHTML = `
@@ -202,7 +202,7 @@ function dance(x, y, actorWidth, actorHeight = actorWidth * 535 / 670) {
   const tail = [308 / 670, 102 / 535];
   function pose(px, py, angle, scale, anchor, opacity = 1) {
     return {
-      transform: `translate(${px}px,${py}px) rotate(${angle}deg) scale(${scale}) translate(${-anchor[0]*actorWidth}px,${-anchor[1]*actorHeight}px)`,
+      transform: `translate(${px}px,${py}px) rotate(${angle}deg) scale(${Array.isArray(scale) ? scale.join(',') : scale}) translate(${-anchor[0]*actorWidth}px,${-anchor[1]*actorHeight}px)`,
       opacity
     };
   }
@@ -251,7 +251,7 @@ function dance(x, y, actorWidth, actorHeight = actorWidth * 535 / 670) {
   play([{...startPose, opacity:0},at(startPose,.57),startPose], 1350, () => {
     document.body.classList.add('playing');
     actor.classList.add('dancing');
-    play([startPose,at(pose((x+left)/2,Math.min(y,bar)-height*.07,-24,(1+small)/2,body),.48),land], 1300, loop);
+    play([startPose,at(pose((x+left)/2,Math.min(y,bar)-height*.07,-24,midJump,body),.48),land], 1300, loop);
   });
 }
 let target;
@@ -319,7 +319,7 @@ async function showPhoto(url, placement) {
   }
   if (attempt !== selection) return;
   target = match;
-  place.hidden = false;
+  place.hidden = !target;
   status.textContent = '';
   if (target) start();
 };
