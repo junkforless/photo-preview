@@ -151,7 +151,7 @@ async function findMonkey(image) {
       search(refined.scaleX * horizontal, refined.scaleY * vertical, refined.angle, refined);
     }
   }
-  if (best.edgeScore < 14) return null;
+  if (best.edgeScore < 24) return null;
   return {
     x: (best.x - Math.sin(best.angle) * best.scaleY) / width,
     y: (best.y + Math.cos(best.angle) * best.scaleY) / height,
