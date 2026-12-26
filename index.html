@@ -14,7 +14,7 @@ button{font:inherit;padding:10px 16px;border:1px solid #433628;border-radius:8px
 #photo{border-radius:inherit;position:absolute;width:100%;height:100%;object-fit:contain}
 #place{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;cursor:crosshair}
 #place:focus-visible{outline:4px solid white;outline-offset:-5px}
-#actor{position:absolute;width:var(--actor-width, 43%);pointer-events:none;left:var(--x,50%);top:var(--y,59%);transform:translate(-50%,-50%);filter:drop-shadow(0 8px 6px #0006)}
+#actor{position:fixed;z-index:5;width:var(--actor-width, 43%);pointer-events:none;left:var(--x,50%);top:var(--y,59%);transform:translate(-50%,-50%);filter:drop-shadow(0 8px 6px #0006)}
 #actor svg{display:block;width:100%;height:auto;overflow:visible}
 #leg0{transform-origin:481px 280px;--swing:22deg}
 #leg1{transform-origin:420px 282px;--swing:-25deg}
@@ -146,14 +146,16 @@ function dance(x, y, width) {
       opacity, offset
     };
   }
-  const speed = Math.max(65, width * rect.width / 2.35);
+  const speed = Math.max(160, width * rect.width / 1.35);
   const startEdge = right - corner;
-  let elapsed = 2877;
+  let elapsed = 3600;
   const frames = [
     pose(startX, startingFoot, 0, 0, 0),
     pose(startX, startingFoot, 0, 1, 750),
     pose(startX, startingFoot, 0, 1, 1440),
-    pose((startX + startEdge) / 2, startingFoot - actorHeight * .10, 0, 1, 1920),
+    pose(startX + (startEdge - startX) * .24, Math.max(top, startingFoot - actorHeight * .55), -22, 1, 1930),
+    pose(rect.width * .50, rect.height * .34, -180, 1, 2520),
+    pose(startEdge, rect.height * .65, -360, 1, 3100),
     pose(startEdge, bottom, 0, 1, elapsed)
   ];
   const walk = (px, py, rotation, distance) => {
@@ -164,6 +166,7 @@ function dance(x, y, width) {
     elapsed += 220;
     frames.push(pose(px, py, rotation, 1, elapsed));
   };
+  frames.push(pose(startEdge, bottom, 0, 1, elapsed));
   walk(right, bottom, 0, corner);
   turn(right, bottom, -90);
   walk(right, top, -90, bottom - top);
@@ -177,7 +180,7 @@ function dance(x, y, width) {
   for (const frame of frames) frame.offset /= duration;
   const firstLap = actor.animate(frames, {duration, fill: 'both'});
   launch = firstLap;
-  const perimeter = frames.slice(4);
+  const perimeter = frames.slice(6);
   const startOffset = perimeter[0].offset;
   const lapFrames = perimeter.map(frame => ({
     ...frame,
@@ -198,16 +201,29 @@ function dance(x, y, width) {
   }
 
   function afterLap(previous, lap, reversed) {
-    const flipX = right - corner;
-    follow(previous, [
-      pose(flipX, bottom, 0, 1, 0),
-      pose(flipX, bottom - Math.min(actorHeight * .42, rect.height * .33), -180, 1, .5),
-      pose(flipX, bottom, -360, 1, 1)
-    ], 820, flip => {
-      const reverseNext = lap % 2 === 1 ? !reversed : reversed;
-      follow(flip, reverseNext ? reverseFrames : lapFrames,
-        duration * (1 - startOffset), next => afterLap(next, lap + 1, reverseNext));
-    });
+    const perch = right - corner;
+    const reach = Math.min(rect.width * .25, width * rect.width * .55);
+    const lift = Math.min(actorHeight * .6, rect.height * .42);
+    const feet = (dx, dy, angle, time) => pose(perch + dx, bottom + dy, angle, 1, time);
+    const tricks = [
+      // Launch across the screen, tumble, and land back at the edge.
+      [feet(0, 0, 0, 0), pose(rect.width * .22, rect.height * .5, -150, 1, .38),
+        pose(rect.width * .65, rect.height * .24, -270, 1, .67), feet(0, 0, -360, 1)],
+      // Bound sideways, land, then hop back.
+      [feet(0, 0, 0, 0), feet(-reach * .5, -lift, -20, .24),
+        feet(-reach, 0, 0, .48), feet(-reach * .45, -lift * .65, 18, .73), feet(0, 0, 0, 1)],
+      // Curl up and rock back and forth like a tail swing.
+      [feet(0, 0, 0, 0), feet(-reach * .4, -lift, -72, .25),
+        feet(-reach * .7, -lift * .72, -118, .47), feet(-reach * .28, -lift, -48, .72),
+        feet(0, 0, 0, 1)]
+    ];
+    const trick = (lap - 1) % tricks.length;
+    follow(previous, tricks[trick].map(frame => ({...frame, easing: 'ease-in-out'})),
+      [2100, 1450, 1750][trick], next => {
+        const reverseNext = lap % 2 === 1 ? !reversed : reversed;
+        follow(next, reverseNext ? reverseFrames : lapFrames,
+          duration * (1 - startOffset), walkLap => afterLap(walkLap, lap + 1, reverseNext));
+      });
   }
 
   afterLap(firstLap, 1, false);
